@@ -10,6 +10,12 @@
 - 첫 장면은 3초 안에 궁금하게 만드는 훅(질문 또는 반전).
 - 마지막 장면은 한 줄 요약 + "내일은 ○○ 알려드릴게요" 식의 다음 편 예고.
 - 장면은 5~7개. 각 장면 narration은 1~2문장(70자 이내), headline은 화면에 크게 띄울 핵심 문구(15자 이내).
+- 장면마다 화면 가운데 그림(visual)을 하나 고른다. 숫자가 나오는 장면은 count 또는 bars 를 우선 사용.
+  - icons: 아이콘 1~3개 등장 → {{"type": "icons", "items": ["bank", "question"]}}
+  - flow: 아이콘 → 아이콘 흐름(2~3개, label 8자 이내) → {{"type": "flow", "items": [{{"icon": "cookie", "label": "작년 1,000원"}}, {{"icon": "cookie", "label": "올해 1,100원"}}]}}
+  - count: 숫자가 올라가는 효과 → {{"type": "count", "to": 30000, "suffix": "원", "label": "1년 뒤 이자"}}
+  - bars: 막대그래프 비교(2~3개) → {{"type": "bars", "unit": "만", "bars": [{{"label": "단리", "value": 200}}, {{"label": "복리", "value": 259}}]}}
+- 아이콘 이름은 아래 목록에서만 고른다: {icon_list}
 
 ## 출력 형식 (JSON만 출력, 다른 말 금지)
 {{
@@ -17,7 +23,7 @@
   "term": "{term}",
   "title": "유튜브 제목 (40자 이내, #쇼츠 해시태그 제외)",
   "scenes": [
-    {{"headline": "화면 큰 글씨", "narration": "읽어줄 문장"}}
+    {{"headline": "화면 큰 글씨", "narration": "읽어줄 문장", "visual": {{"type": "icons", "items": ["light_bulb"]}}}}
   ],
   "description": "영상 설명 2~3줄",
   "tags": ["금융기초", "재테크", "..."]

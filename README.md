@@ -29,9 +29,25 @@ python -m shorts.pipeline next                  # 아직 안 만든 다음 용�
 | `content/scripts/<번호>.json` | 대본. 있으면 재사용, 없으면 API로 생성 후 저장 → **사람이 검수·수정 가능** |
 | `shorts/script_gen.py` | 1단계: 대본 생성 (OpenAI) |
 | `shorts/tts.py` | 2단계: 음성 생성 (OpenAI TTS / 키 없으면 무음) |
-| `shorts/render.py` | 3단계: 장면 카드 + 영상 합성 (Pillow + FFmpeg) |
+| `shorts/render.py` | 3단계: 장면 카드 + 아이콘·애니메이션 + 영상 합성 (Pillow + FFmpeg) |
+| `assets/icons/` | 무료 아이콘 54종 (Microsoft Fluent Emoji 3D, MIT 라이선스) |
 | `shorts/pipeline.py` | 전체 실행 |
 | `state.json` | 완성한 번호 기록 (자동 생성) |
+
+## 장면 그림(visual) 설정
+대본 JSON 의 각 장면에 `visual` 을 넣으면 화면 가운데에 그림·애니메이션이 들어갑니다.
+
+| type | 효과 | 예시 |
+|---|---|---|
+| `icons` | 아이콘 1~3개가 톡 튀어나오고 둥실둥실 | `{"type":"icons","items":["bank","question"]}` |
+| `flow` | 아이콘 → 아이콘 순서대로 등장 | `{"type":"flow","items":[{"icon":"cookie","label":"작년 1,000원"},{"icon":"cookie","label":"올해 1,100원"}]}` |
+| `count` | 숫자가 0부터 올라감 | `{"type":"count","to":30000,"suffix":"원","label":"1년 이자"}` |
+| `bars` | 막대그래프가 자라남 (`max` 로 장면 간 같은 기준 유지) | `{"type":"bars","unit":"만","max":260,"bars":[{"label":"단리","value":200},{"label":"복리","value":259}]}` |
+
+쓸 수 있는 아이콘 이름은 `assets/icons/` 의 파일 이름입니다. 새 아이콘은 같은 폴더에 PNG(정사각형, 투명 배경)로 넣으면 됩니다.
+
+## 라이선스 고지
+아이콘: [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) — MIT License (`assets/icons/LICENSE-fluentui-emoji.txt`)
 
 ## 로드맵
 - [x] 1~3단계 MVP: 대본 → 음성 → mp4
@@ -39,6 +55,7 @@ python -m shorts.pipeline next                  # 아직 안 만든 다음 용�
       API 업로드는 심사 전 프로젝트면 영상이 비공개로 고정되므로, 채널이 자리 잡은 뒤 심사 신청
 - [ ] 5단계: Claude 오케스트레이터 — 대본 사실 검증, 품질 검수, 실패 시 재시도
 - [ ] 6단계: 매일 자동 실행 (스케줄러) + 결과 알림
+- [x] 장면별 아이콘 + 숫자·막대그래프 애니메이션
 - [ ] 확장: 배경 이미지/B-roll, 배경음악, 인스타 릴스·틱톡 동시 업로드
 
 ## 운영 원칙
