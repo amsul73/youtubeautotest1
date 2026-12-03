@@ -57,7 +57,7 @@ def produce(topic, cfg, silent):
     for i, scene in enumerate(script["scenes"]):
         audio = tts.synth(scene["narration"], work / f"scene{i:02d}", cfg, silent)
         dur = tts.duration(audio) + cfg["video"]["scene_padding_sec"]
-        card = render.make_card(script, i, cfg, cfg["channel_name"], work / f"scene{i:02d}.png")
+        card = render.make_card(script, i, cfg, work / f"scene{i:02d}.png")
         segments.append(render.make_segment(card, audio, dur, cfg, work / f"seg{i:02d}.mp4"))
 
     print("[3/3] 영상 합치는 중")
