@@ -1,7 +1,7 @@
 openai:
   script_model: "gpt-4o-mini"    # 대본 생성 모델 (platform.openai.com 요금표 보고 변경 가능)
   tts_model: "gpt-4o-mini-tts"   # 음성 모델
-  tts_voice: "nova"              # alloy, echo, fable, onyx, nova, shimmer 등
+  tts_voice: "onyx"              # 남성·묵직한 톤 (후보: cedar, ash, sage, marin, nova 등)
   tts_instructions: >-
     한국어 원어민 금융 전문가가 초보자에게 설명하는 말투.
     차분하고 안정적인 중저음, 신뢰감 있고 또렷한 발음.
