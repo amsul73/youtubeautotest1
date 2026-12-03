@@ -1,0 +1,64 @@
+# 매일 1개씩, 위에서부터 순서대로 사용됩니다.
+# 금융 지식이 전혀 없는 사람 기준으로 "쉬운 것 → 어려운 것" 순서로 배치했습니다.
+# 이미 만든 주제는 state.json 에 기록되어 건너뜁니다.
+
+- {id: "001", term: "이자", level: 1}
+- {id: "002", term: "단리와 복리", level: 1}
+- {id: "003", term: "인플레이션", level: 1}
+- {id: "004", term: "예금과 적금", level: 1}
+- {id: "005", term: "금리(기준금리)", level: 1}
+- {id: "006", term: "원금", level: 1}
+- {id: "007", term: "세전·세후 이자(이자소득세)", level: 1}
+- {id: "008", term: "예금자보호제도", level: 1}
+- {id: "009", term: "신용점수", level: 1}
+- {id: "010", term: "체크카드와 신용카드", level: 1}
+- {id: "011", term: "할부와 리볼빙", level: 1}
+- {id: "012", term: "대출", level: 1}
+- {id: "013", term: "고정금리와 변동금리", level: 1}
+- {id: "014", term: "원리금균등상환", level: 1}
+- {id: "015", term: "LTV·DSR", level: 1}
+- {id: "016", term: "비상금(비상자금)", level: 1}
+- {id: "017", term: "연말정산", level: 1}
+- {id: "018", term: "4대보험", level: 1}
+- {id: "019", term: "세후 월급(실수령액)", level: 1}
+- {id: "020", term: "72의 법칙", level: 1}
+- {id: "021", term: "주식", level: 2}
+- {id: "022", term: "증권계좌", level: 2}
+- {id: "023", term: "코스피와 코스닥", level: 2}
+- {id: "024", term: "시가총액", level: 2}
+- {id: "025", term: "배당", level: 2}
+- {id: "026", term: "채권", level: 2}
+- {id: "027", term: "펀드", level: 2}
+- {id: "028", term: "ETF", level: 2}
+- {id: "029", term: "인덱스 투자", level: 2}
+- {id: "030", term: "분산투자", level: 2}
+- {id: "031", term: "수익률", level: 2}
+- {id: "032", term: "원금 손실", level: 2}
+- {id: "033", term: "리스크와 변동성", level: 2}
+- {id: "034", term: "적립식 투자", level: 2}
+- {id: "035", term: "ISA 계좌", level: 2}
+- {id: "036", term: "연금저축", level: 2}
+- {id: "037", term: "IRP(개인형퇴직연금)", level: 2}
+- {id: "038", term: "환율", level: 2}
+- {id: "039", term: "PER", level: 2}
+- {id: "040", term: "PBR", level: 2}
+- {id: "041", term: "ROE", level: 3}
+- {id: "042", term: "GDP", level: 3}
+- {id: "043", term: "경기침체", level: 3}
+- {id: "044", term: "디플레이션", level: 3}
+- {id: "045", term: "스태그플레이션", level: 3}
+- {id: "046", term: "양적완화", level: 3}
+- {id: "047", term: "유동성", level: 3}
+- {id: "048", term: "레버리지", level: 3}
+- {id: "049", term: "공매도", level: 3}
+- {id: "050", term: "상장과 상장폐지", level: 3}
+- {id: "051", term: "공모주", level: 3}
+- {id: "052", term: "액면분할", level: 3}
+- {id: "053", term: "환헤지", level: 3}
+- {id: "054", term: "리츠(REITs)", level: 3}
+- {id: "055", term: "금 투자", level: 3}
+- {id: "056", term: "보험의 기본(보장성·저축성)", level: 3}
+- {id: "057", term: "실손보험", level: 3}
+- {id: "058", term: "전세와 월세", level: 3}
+- {id: "059", term: "청약통장", level: 3}
+- {id: "060", term: "금융사기(보이스피싱) 구별법", level: 3}

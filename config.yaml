@@ -1,0 +1,17 @@
+channel_name: "1분 금융 기초"     # 화면 하단에 표시될 채널 이름 (원하는 이름으로 변경)
+
+openai:
+  script_model: "gpt-4o-mini"    # 대본 생성 모델 (platform.openai.com 요금표 보고 변경 가능)
+  tts_model: "gpt-4o-mini-tts"   # 음성 모델
+  tts_voice: "nova"              # alloy, echo, fable, onyx, nova, shimmer 등
+  tts_instructions: "친절하고 차분한 한국어 선생님 말투. 또박또박, 약간 빠르게."
+
+video:
+  width: 1080
+  height: 1920
+  fps: 30
+  scene_padding_sec: 0.35        # 장면 사이 쉬는 시간
+  font_bold: "/usr/share/fonts/truetype/nanum/NanumSquareRoundB.ttf"
+  font_regular: "/usr/share/fonts/truetype/nanum/NanumSquareRoundR.ttf"
+  # 무음 모드(API 키 없음)일 때 글자 수로 장면 길이 추정
+  silent_sec_per_char: 0.12
