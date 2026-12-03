@@ -29,13 +29,12 @@ YELLOW = (255, 210, 63)
 BAR_COLORS = [(148, 163, 184), BLUE, (249, 115, 22)]
 SUB_BG = (255, 255, 255, 235)
 SUB_BORDER = (191, 219, 254)
-DOT_OFF = (148, 163, 184, 120)
 
 # 쇼츠 화면에서 오른쪽 버튼·하단 제목에 가리지 않도록 안전 영역 안에 배치
 MARGIN_X = 100
-HEADLINE_CY = 590      # 핵심 문구 세로 중심
-VISUAL_CY = 910        # 그림 영역 세로 중심 (약 740~1090)
-SUB_TOP = 1120         # 자막 박스 위치
+HEADLINE_CY = 600      # 핵심 문구 세로 중심
+VISUAL_CY = 950        # 그림 영역 세로 중심 (약 760~1140)
+SUB_TOP = 1190         # 자막 박스 위치 (아래쪽 쇼츠 제목 영역 위에서 끝나도록)
 
 
 def available_icons() -> list:
@@ -159,31 +158,25 @@ class Scene:
         f = _font(self.fb, 44)
         bw = d.textlength(badge, font=f) + 60
         bx = (W - bw) / 2
-        d.rounded_rectangle([bx, 220, bx + bw, 300], radius=40, fill=YELLOW)
-        d.text((bx + 30, 236), badge, font=f, fill=TEXT)
+        d.rounded_rectangle([bx, 200, bx + bw, 284], radius=42, fill=YELLOW)
+        d.text((bx + 30, 217), badge, font=f, fill=TEXT)
 
-        f = _font(self.fb, 76)
-        _center_lines(d, _wrap(d, script["term"], f, max_w), f, 330, W, BLUE)
+        f = _font(self.fb, 84)
+        _center_lines(d, _wrap(d, script["term"], f, max_w), f, 315, W, BLUE)
 
-        f = _font(self.fr, 52)
+        f = _font(self.fr, 56)
         lines = _wrap(d, self.scene["narration"], f, max_w - 60)
         line_h = int(f.size * 1.4)
         d.rounded_rectangle([MARGIN_X - 10, SUB_TOP, W - MARGIN_X + 10, SUB_TOP + len(lines) * line_h + 60],
                             radius=30, fill=SUB_BG, outline=SUB_BORDER, width=4)
         _center_lines(d, lines, f, SUB_TOP + 30, W, TEXT, gap=1.4)
 
-        n = len(script["scenes"])
-        dot, gapx = 18, 22
-        x0 = (W - (n * dot + (n - 1) * gapx)) / 2
-        for i in range(n):
-            x = x0 + i * (dot + gapx)
-            d.ellipse([x, 1560, x + dot, 1560 + dot], fill=BLUE if i <= idx else DOT_OFF)
         return img
 
     def _make_headline(self):
         layer = Image.new("RGBA", (self.W, self.H), (0, 0, 0, 0))
         d = ImageDraw.Draw(layer)
-        f = _font(self.fb, 92)
+        f = _font(self.fb, 100)
         lines = _wrap(d, self.scene["headline"], f, self.W - MARGIN_X * 2)
         block_h = len(lines) * int(f.size * 1.2)
         _center_lines(d, lines, f, HEADLINE_CY - block_h // 2, self.W, TEXT, gap=1.2)
@@ -209,7 +202,7 @@ class Scene:
     def _v_icons(self, img, t):
         items = self.visual.get("items", ["light_bulb"])[:3]
         n = len(items)
-        size = {1: 300, 2: 250, 3: 210}[n]
+        size = {1: 340, 2: 290, 3: 240}[n]
         gap = 60
         total = n * size + (n - 1) * gap
         for i, name in enumerate(items):
@@ -220,12 +213,12 @@ class Scene:
     def _v_flow(self, img, t):
         items = self.visual["items"][:3]
         n = len(items)
-        size = 200 if n == 3 else 230
+        size = 230 if n == 3 else 270
         arrow_w = 90
         slot = (self.W - MARGIN_X * 2 - (n - 1) * arrow_w) / n
         d = ImageDraw.Draw(img, "RGBA")
-        fl = _font(self.fb, 44)
-        fa = _font(self.fb, 80)
+        fl = _font(self.fb, 48)
+        fa = _font(self.fb, 88)
         for i, it in enumerate(items):
             start = 0.15 + i * 0.45
             cx = MARGIN_X + slot / 2 + i * (slot + arrow_w)
@@ -251,11 +244,11 @@ class Scene:
         p = _ease_out_cubic((t - 0.2) / 1.1)
         val = v.get("from", 0) + (v["to"] - v.get("from", 0)) * p
         text = f"{v.get('prefix', '')}{_fmt(val, dec)}{v.get('suffix', '')}"
-        f = _font(self.fb, 140)
+        f = _font(self.fb, 160)
         while d.textlength(text, font=f) > self.W - MARGIN_X * 2 and f.size > 60:
             f = _font(self.fb, f.size - 10)
         if v.get("icon"):
-            _paste_icon(img, v["icon"], 150, self.W / 2, VISUAL_CY - 110,
+            _paste_icon(img, v["icon"], 170, self.W / 2, VISUAL_CY - 120,
                         _ease_out_back(t / 0.45), self._bob(t))
             y_num = VISUAL_CY - 10
         else:
@@ -266,8 +259,8 @@ class Scene:
             f = _font(self.fb, int(f.size * pulse))
         _text_center(d, self.W / 2, y_num, text, f, BLUE)
         if v.get("label"):
-            fl = _font(self.fr, 48)
-            _text_center(d, self.W / 2, y_num + 170, v["label"], fl, SUBTLE)
+            fl = _font(self.fr, 52)
+            _text_center(d, self.W / 2, y_num + 190, v["label"], fl, SUBTLE)
 
     def _v_bars(self, img, t):
         v = self.visual
@@ -275,13 +268,13 @@ class Scene:
         n = len(bars)
         d = ImageDraw.Draw(img, "RGBA")
         vmax = v.get("max") or max(b["value"] for b in bars)
-        max_h = 230
-        bw = 170
+        max_h = 270
+        bw = 200
         gap = 120 if n == 2 else 70
         total = n * bw + (n - 1) * gap
-        base_y = VISUAL_CY + 115
-        fl = _font(self.fb, 46)
-        fv = _font(self.fb, 50)
+        base_y = VISUAL_CY + 130
+        fl = _font(self.fb, 50)
+        fv = _font(self.fb, 56)
         d.line([(self.W / 2 - total / 2 - 40, base_y), (self.W / 2 + total / 2 + 40, base_y)],
                fill=(148, 163, 184), width=4)
         for i, b in enumerate(bars):
