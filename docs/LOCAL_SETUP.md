@@ -45,7 +45,14 @@ python --version
 ffmpeg -version
 ```
 
-Claude Code 설치(이미 있으면 생략): https://claude.com/claude-code 의 안내를 따르세요.
+**Claude Code 설치** (터미널용 프로그램, claude.ai 웹·앱과 별도로 설치해야 합니다):
+
+```bat
+curl -fsSL https://claude.ai/install.cmd -o install.cmd && install.cmd && del install.cmd
+```
+
+안 되면 `winget install Anthropic.ClaudeCode`. 설치 후 **창을 새로 열고** `claude` 를 실행해
+Claude 구독 계정으로 로그인합니다. 최신 설치 방법: https://code.claude.com/docs
 
 ## 2. 저장소 받기 + 라이브러리 설치
 
