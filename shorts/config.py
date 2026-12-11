@@ -17,7 +17,8 @@ def load_env() -> None:
             line = line.strip()
             if line and not line.startswith("#") and "=" in line:
                 k, v = line.split("=", 1)
-                os.environ.setdefault(k.strip(), v.strip())
+                # 이 프로젝트의 .env 가 윈도우 환경변수 등에 남아 있는 예전 값보다 우선
+                os.environ[k.strip()] = v.strip().strip('"').strip("'")
 
 
 def load_config() -> dict:
