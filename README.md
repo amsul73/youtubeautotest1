@@ -30,6 +30,7 @@ python -m shorts.pipeline next                  # 아직 안 만든 다음 용�
 | `shorts/script_gen.py` | 1단계: 대본 생성 (OpenAI) |
 | `shorts/tts.py` | 2단계: 음성 생성 (OpenAI TTS / 키 없으면 무음) |
 | `shorts/render.py` | 3단계: 장면 카드 + 아이콘·애니메이션 + 영상 합성 (Pillow + FFmpeg) |
+| `assets/branding/` | 채널 프로필(800×800)·배너(2560×1440) — `python -m shorts.branding` 으로 다시 생성 |
 | `assets/icons/` | 무료 아이콘 54종 (Microsoft Fluent Emoji 3D, MIT 라이선스) |
 | `shorts/pipeline.py` | 전체 실행 |
 | `state.json` | 완성한 번호 기록 (자동 생성) |
