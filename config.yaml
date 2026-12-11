@@ -1,3 +1,5 @@
+channel_name: "기초금융노트"     # 영상 상단 배지에 "기초금융노트 #001" 형태로 표시
+
 openai:
   script_model: "gpt-4o-mini"    # 대본 생성 모델 (platform.openai.com 요금표 보고 변경 가능)
   tts_model: "gpt-4o-mini-tts"   # 음성 모델

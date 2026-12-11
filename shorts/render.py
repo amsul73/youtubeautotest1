@@ -129,6 +129,7 @@ class Scene:
         v = cfg["video"]
         self.W, self.H = v["width"], v["height"]
         self.fb, self.fr = v["font_bold"], v["font_regular"]
+        self.channel = cfg.get("channel_name", "금융 기초")
         self.scene = script["scenes"][idx]
         self.visual = self._normalize_visual(self.scene)
         self.base = self._make_base(script, idx)
@@ -154,7 +155,7 @@ class Scene:
         d = ImageDraw.Draw(img, "RGBA")
         max_w = W - MARGIN_X * 2
 
-        badge = f"금융 기초 #{script['id']}"
+        badge = f"{self.channel} #{script['id']}"
         f = _font(self.fb, 44)
         bw = d.textlength(badge, font=f) + 60
         bx = (W - bw) / 2
