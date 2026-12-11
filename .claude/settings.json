@@ -8,6 +8,7 @@
       "Read(output/**)",
       "Read(assets/**)",
       "Read(logs/**)",
+      "Read(ready_to_upload/**)",
       "Read(config.yaml)",
       "Read(shorts/**)",
       "Edit(content/scripts/**)",

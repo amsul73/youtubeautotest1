@@ -1,20 +1,27 @@
 # 기초금융노트 — Claude 작업 지침
 
 이 저장소는 유튜브 채널 **기초금융노트**(금융 지식이 전혀 없는 사람을 위한 하루 1분 금융 용어 쇼츠)를
-매일 1편 만들어 업로드하는 파이프라인이다. Claude 는 이 파이프라인의 **총괄(컨트롤 타워)** 이다.
+매일 1편 만들어 업로드 준비까지 하는 파이프라인이다. Claude 는 이 파이프라인의 **총괄(컨트롤 타워)** 이다.
 OpenAI 는 대본 초안과 음성을, Claude 는 **검수·수정·판단**을 맡는다.
 
 - 설치·계정 설정: `docs/LOCAL_SETUP.md`
 - 명령 목록: `python -m shorts.pipeline -h` (윈도우는 `python`, 맥·리눅스는 `python3`)
 
+## 업로드 방식
+
+`config.yaml` 의 `youtube.upload_mode` 로 정해진다. **Claude 는 이 값을 바꾸지 않는다.**
+- `manual` (기본): Claude 는 영상과 업로드 정보를 **업로드 대기 폴더**(`youtube.upload_folder`)에 저장까지만 한다.
+  유튜브 업로드·예약은 사람이 YouTube Studio 에서 직접 한다. Claude 는 브라우저로 유튜브를 조작하지 않는다.
+- `api`: API 심사 통과 후 사람이 바꾼다. 이때만 6단계에서 API 로 업로드된다.
+
 ## 매일 업로드 절차
 
-아래 순서를 그대로 따른다. **어느 단계든 실패하거나 확신이 없으면 업로드하지 말고 멈춘 뒤 로그에 이유를 남긴다.**
-하루에 1편만 올린다.
+아래 순서를 그대로 따른다. **어느 단계든 실패하거나 확신이 없으면 업로드 준비를 하지 말고 멈춘 뒤 로그에 이유를 남긴다.**
+하루에 1편만 처리한다.
 
 1. **현황 확인**: `python -m shorts.pipeline status`
-   - 출력된 "다음 업로드할 번호"를 오늘 작업할 번호(`<id>`)로 정한다.
-   - `logs/upload_log.md` 에 오늘 날짜로 이미 업로드한 기록이 있으면 아무것도 하지 않고 끝낸다.
+   - 출력된 "다음 작업할 번호"를 오늘 작업할 번호(`<id>`)로 정한다.
+   - "오늘 이미 처리한 번호"가 있으면 아무것도 하지 않고 끝낸다.
 2. **대본 준비**: `python -m shorts.pipeline script <id>`
    - 대본이 없으면 OpenAI 가 초안을 만들어 `content/scripts/<id>.json` 에 저장한다.
 3. **대본 검수 (가장 중요)**: `content/scripts/<id>.json` 을 읽고 아래 "대본 검수 기준"으로 점검한다.
@@ -24,10 +31,16 @@ OpenAI 는 대본 초안과 음성을, Claude 는 **검수·수정·판단**을 
 5. **화면 검수**: `output/<id>/scene00.png` ~ 마지막 장면 PNG 를 열어 본다.
    - 글자가 화면 밖으로 넘치거나 겹치지 않는지, 아이콘·숫자·막대가 내용과 맞는지 확인한다.
    - 문제가 있으면 대본(headline 길이, visual 값)을 고치고 4번부터 다시 한다.
-6. **업로드**: `python -m shorts.pipeline upload <id>`
-   - 공개 범위·예약은 `config.yaml` 의 `youtube` 설정을 따른다. 임의로 `--publish-at` 이나 `--force` 를 붙이지 않는다.
+6. **업로드 준비**: `python -m shorts.pipeline publish <id>`
+   - manual 모드: 업로드 대기 폴더에 `<예약날짜>_<번호>_<용어>/` 폴더(영상 + `업로드정보.txt`)가 생기고
+     `업로드_목록.md` 가 갱신된다. 추천 예약 날짜는 자동으로 다음 빈 날짜가 잡힌다.
+   - api 모드: 유튜브에 업로드된다.
+   - 임의로 `upload`, `--publish-at`, `--force` 를 쓰지 않는다.
 7. **기록**: `logs/upload_log.md` 표 맨 아래에 한 줄 추가한다.
-   `| 날짜 | #번호 용어 | 영상 링크 | 길이 | 검수에서 고친 내용(없으면 -) |`
+   `| 작업 날짜 | #번호 용어 | 추천 예약 날짜 (또는 영상 링크) | 길이 | 검수에서 고친 내용(없으면 -) |`
+
+사람이 Studio 에서 올린 뒤에는 `python -m shorts.pipeline mark-uploaded <id> <영상 링크>` 로 완료 표시한다
+(폴더가 `완료/` 로 옮겨진다). 이 명령은 사람이 실행하며, Claude 는 사람이 요청할 때만 대신 실행한다.
 
 ## 대본 검수 기준
 
@@ -55,8 +68,9 @@ OpenAI 는 대본 초안과 음성을, Claude 는 **검수·수정·판단**을 
 - `config.yaml` 의 `youtube` 설정(공개 범위, 예약)을 바꾸지 않는다. 사람이 정한다.
 - `secrets/`, `.env` 를 읽거나 출력하거나 커밋하지 않는다.
 - 이미 업로드된 번호를 다시 올리지 않는다(`--force` 금지).
-- 하루에 2편 이상 올리지 않는다.
-- 업로드에 실패하면 재시도는 1번만 하고, 그래도 실패하면 로그에 오류를 남기고 멈춘다.
+- 하루에 2편 이상 처리하지 않는다.
+- 브라우저(크롬 등)로 YouTube Studio 를 조작해 업로드하지 않는다. 업로드는 사람이 한다.
+- 실패하면 재시도는 1번만 하고, 그래도 실패하면 로그에 오류를 남기고 멈춘다.
 
 ## 자주 바꾸는 설정 (`config.yaml`)
 
@@ -64,5 +78,7 @@ OpenAI 는 대본 초안과 음성을, Claude 는 **검수·수정·판단**을 
 |---|---|
 | `channel_name` | 영상 상단 배지 이름 |
 | `openai.tts_voice` / `tts_speed` / `tts_instructions` | 목소리, 속도(1.1), 말투 |
-| `youtube.privacy` | 심사 전에는 `private` (유튜브가 비공개로 고정함) |
-| `youtube.schedule` / `publish_time` | 심사 통과 후 `true` 로 바꾸면 매일 19:00 공개 예약 |
+| `youtube.upload_mode` | `manual`(기본, 사람이 Studio 에서 업로드) / `api`(심사 통과 후) |
+| `youtube.upload_folder` | 업로드 대기 폴더 위치 |
+| `youtube.publish_time` | 추천 예약 시각 (기본 19:00) |
+| `youtube.privacy` / `schedule` | api 모드 전용 |

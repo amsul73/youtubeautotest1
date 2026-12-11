@@ -4,5 +4,5 @@ chcp 65001 >nul
 cd /d "%~dp0"
 if not exist logs mkdir logs
 echo ===== %date% %time% =====>> logs\daily.log
-claude -p "Run steps 1-7 of the daily upload procedure in CLAUDE.md from start to finish. If you are unsure or anything fails, do not upload: stop and write the reason in logs/upload_log.md. Reply in Korean." --permission-mode acceptEdits >> logs\daily.log 2>&1
+claude -p "Run steps 1-7 of the daily upload procedure in CLAUDE.md from start to finish. If you are unsure or anything fails, do not prepare the upload: stop and write the reason in logs/upload_log.md. Reply in Korean." --permission-mode acceptEdits >> logs\daily.log 2>&1
 echo.>> logs\daily.log

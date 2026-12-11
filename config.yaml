@@ -21,12 +21,17 @@ video:
   silent_sec_per_char: 0.12
 
 youtube:
-  # 심사(audit) 전 API 프로젝트로 올린 영상은 유튜브가 '비공개'로 고정합니다.
-  # 심사 통과 전: private 로 올리고 Studio 에서 직접 공개/예약.
-  # 심사 통과 후: schedule: true 로 바꾸면 매일 publish_time 에 자동 공개 예약.
+  # manual: 영상 + 업로드 정보를 upload_folder 에 저장 → 사람이 Studio 에서 직접 업로드·예약 (기본)
+  # api   : YouTube Data API 로 자동 업로드. 심사(audit) 전 프로젝트로 올린 영상은
+  #         비공개로 잠기므로, 심사 통과 후에만 api 로 바꾸세요.
+  upload_mode: "manual"
+  # 업로드 대기 폴더. 상대 경로는 저장소 기준, 절대 경로도 가능
+  # 예) "C:/Users/내이름/Videos/기초금융노트"
+  upload_folder: "ready_to_upload"
+  # 아래는 api 모드에서만 사용
   privacy: "private"             # private | unlisted | public
   schedule: false                # true 면 publish_time 에 공개 예약 (심사 통과 후)
-  publish_time: "19:00"          # 한국 시간 기준 공개 시각
+  publish_time: "19:00"          # 한국 시간 기준 공개 시각 (manual 모드의 추천 예약 시각에도 사용)
   category_id: "27"              # 27 = 교육
   made_for_kids: false
   # 실제 인물·사건처럼 보이는 합성 영상이 아니면 false (그래픽 + AI 내레이션은 보통 해당 없음)

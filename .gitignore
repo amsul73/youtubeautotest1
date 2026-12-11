@@ -6,3 +6,4 @@ __pycache__/
 state.json
 secrets/
 logs/*.log
+ready_to_upload/

@@ -6,8 +6,9 @@
 용어 목록(topics.yaml) → 대본(JSON) → 음성(TTS) → 장면 카드 → 세로 mp4 + 업로드용 제목/설명
 ```
 
-## 로컬 PC에서 Claude 로 매일 자동 업로드
-👉 **[docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md)** — 설치, OpenAI 키, 유튜브 API 설정, 작업 스케줄러까지 순서대로.
+## 로컬 PC에서 Claude 로 매일 자동 제작
+👉 **[docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md)** — 설치, OpenAI 키, 작업 스케줄러, 주간 업로드 방법까지 순서대로.
+Claude 가 매일 1편을 만들고 검수해서 **업로드 대기 폴더**에 저장하면, 사람이 주 1회 Studio 에서 예약 업로드합니다.
 Claude 가 따르는 절차와 대본 검수 기준은 [CLAUDE.md](CLAUDE.md), 수동 실행은 Claude Code 에서 `/daily-short`.
 
 ## 준비
@@ -22,8 +23,8 @@ python -m shorts.pipeline render 001 --silent   # 음성 없이 화면만 미리
 python -m shorts.pipeline render 001            # 음성 포함 완성본
 python -m shorts.pipeline status                # 다음 번호·업로드 현황
 python -m shorts.pipeline script 004            # 대본만 생성 (Claude 가 검수)
-python -m shorts.pipeline upload 001            # 유튜브 업로드
-python -m shorts.pipeline login                 # 유튜브 계정 로그인 (처음 1회)
+python -m shorts.pipeline publish 004           # 업로드 대기 폴더에 저장 (영상 + 업로드정보.txt)
+python -m shorts.pipeline mark-uploaded 004 <링크>  # Studio 에서 올린 뒤 완료 표시
 ```
 결과물: `output/<번호>/` 안에 mp4 와 `upload_meta.json`(제목·설명·태그).
 
@@ -38,7 +39,8 @@ python -m shorts.pipeline login                 # 유튜브 계정 로그인 (�
 | `shorts/render.py` | 3단계: 장면 카드 + 아이콘·애니메이션 + 영상 합성 (Pillow + FFmpeg) |
 | `assets/branding/` | 채널 프로필(800×800)·배너(2560×1440) — `python -m shorts.branding` 으로 다시 생성 |
 | `assets/icons/` | 무료 아이콘 54종 (Microsoft Fluent Emoji 3D, MIT 라이선스) |
-| `shorts/upload.py` | 4단계: 유튜브 업로드 (YouTube Data API, OAuth) |
+| `shorts/package.py` | 4단계: 업로드 대기 폴더 만들기 (영상 + 제목·설명·태그·추천 예약일) |
+| `shorts/upload.py` | (API 심사 통과 후) YouTube Data API 자동 업로드 |
 | `shorts/pipeline.py` | 전체 실행 |
 | `CLAUDE.md`, `.claude/` | 로컬 Claude 의 매일 작업 절차·검수 기준·권한 |
 | `run_daily.bat` / `run_daily.sh` | 작업 스케줄러·cron 에서 매일 실행 |
@@ -62,10 +64,10 @@ python -m shorts.pipeline login                 # 유튜브 계정 로그인 (�
 
 ## 로드맵
 - [x] 1~3단계 MVP: 대본 → 음성 → mp4
-- [x] 4단계: 유튜브 API 업로드 (심사 전에는 비공개 업로드 → Studio 에서 공개)
+- [x] 4단계: 업로드 대기 폴더 + 업로드정보 자동 생성 → 사람이 Studio 에서 예약 업로드
 - [x] 5단계: Claude 총괄 — 대본 사실 검증·수정, 화면 검수, 실패 시 중단 (`CLAUDE.md`)
 - [x] 6단계: 매일 자동 실행 (`run_daily.bat` + 작업 스케줄러)
-- [ ] API 심사 통과 후 `schedule: true` 로 자동 공개 예약
+- [ ] API 심사 통과 후 `upload_mode: api` 로 완전 자동 업로드
 - [x] 장면별 아이콘 + 숫자·막대그래프 애니메이션
 - [ ] 확장: 배경 이미지/B-roll, 배경음악, 인스타 릴스·틱톡 동시 업로드
 
