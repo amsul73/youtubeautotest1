@@ -6,10 +6,13 @@
 용어 목록(topics.yaml) → 대본(JSON) → 음성(TTS) → 장면 카드 → 세로 mp4 + 업로드용 제목/설명
 ```
 
+## 로컬 PC에서 Claude 로 매일 자동 업로드
+👉 **[docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md)** — 설치, OpenAI 키, 유튜브 API 설정, 작업 스케줄러까지 순서대로.
+Claude 가 따르는 절차와 대본 검수 기준은 [CLAUDE.md](CLAUDE.md), 수동 실행은 Claude Code 에서 `/daily-short`.
+
 ## 준비
 1. Python 3.10+ 과 FFmpeg 설치
 2. `pip install -r requirements.txt`
-3. 한글 폰트: `config.yaml` 의 `font_bold`, `font_regular` 를 내 PC의 폰트 경로로 변경 (예: 나눔스퀘어라운드)
 4. (음성 넣을 때) `.env.example` 을 `.env` 로 복사하고 `OPENAI_API_KEY` 입력
    - ChatGPT 구독과 **별도**입니다. platform.openai.com 에서 크레딧 충전 + 월 사용 한도 설정 권장
 
@@ -17,7 +20,10 @@
 ```bash
 python -m shorts.pipeline render 001 --silent   # 음성 없이 화면만 미리보기 (0원)
 python -m shorts.pipeline render 001            # 음성 포함 완성본
-python -m shorts.pipeline next                  # 아직 안 만든 다음 용어로 1편 생성 (매일 실행용)
+python -m shorts.pipeline status                # 다음 번호·업로드 현황
+python -m shorts.pipeline script 004            # 대본만 생성 (Claude 가 검수)
+python -m shorts.pipeline upload 001            # 유튜브 업로드
+python -m shorts.pipeline login                 # 유튜브 계정 로그인 (처음 1회)
 ```
 결과물: `output/<번호>/` 안에 mp4 와 `upload_meta.json`(제목·설명·태그).
 
@@ -32,7 +38,11 @@ python -m shorts.pipeline next                  # 아직 안 만든 다음 용�
 | `shorts/render.py` | 3단계: 장면 카드 + 아이콘·애니메이션 + 영상 합성 (Pillow + FFmpeg) |
 | `assets/branding/` | 채널 프로필(800×800)·배너(2560×1440) — `python -m shorts.branding` 으로 다시 생성 |
 | `assets/icons/` | 무료 아이콘 54종 (Microsoft Fluent Emoji 3D, MIT 라이선스) |
+| `shorts/upload.py` | 4단계: 유튜브 업로드 (YouTube Data API, OAuth) |
 | `shorts/pipeline.py` | 전체 실행 |
+| `CLAUDE.md`, `.claude/` | 로컬 Claude 의 매일 작업 절차·검수 기준·권한 |
+| `run_daily.bat` / `run_daily.sh` | 작업 스케줄러·cron 에서 매일 실행 |
+| `assets/fonts/` | 나눔스퀘어라운드 (SIL OFL) |
 | `state.json` | 완성한 번호 기록 (자동 생성) |
 
 ## 장면 그림(visual) 설정
@@ -52,10 +62,10 @@ python -m shorts.pipeline next                  # 아직 안 만든 다음 용�
 
 ## 로드맵
 - [x] 1~3단계 MVP: 대본 → 음성 → mp4
-- [ ] 4단계: 업로드 — 당분간은 YouTube Studio 에서 주 1회 7편 예약 업로드(수동 검수 겸용).
-      API 업로드는 심사 전 프로젝트면 영상이 비공개로 고정되므로, 채널이 자리 잡은 뒤 심사 신청
-- [ ] 5단계: Claude 오케스트레이터 — 대본 사실 검증, 품질 검수, 실패 시 재시도
-- [ ] 6단계: 매일 자동 실행 (스케줄러) + 결과 알림
+- [x] 4단계: 유튜브 API 업로드 (심사 전에는 비공개 업로드 → Studio 에서 공개)
+- [x] 5단계: Claude 총괄 — 대본 사실 검증·수정, 화면 검수, 실패 시 중단 (`CLAUDE.md`)
+- [x] 6단계: 매일 자동 실행 (`run_daily.bat` + 작업 스케줄러)
+- [ ] API 심사 통과 후 `schedule: true` 로 자동 공개 예약
 - [x] 장면별 아이콘 + 숫자·막대그래프 애니메이션
 - [ ] 확장: 배경 이미지/B-roll, 배경음악, 인스타 릴스·틱톡 동시 업로드
 

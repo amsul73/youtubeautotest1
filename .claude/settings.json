@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -m shorts.pipeline:*)",
+      "Bash(python3 -m shorts.pipeline:*)",
+      "Bash(py -m shorts.pipeline:*)",
+      "Read(content/**)",
+      "Read(output/**)",
+      "Read(assets/**)",
+      "Read(logs/**)",
+      "Read(config.yaml)",
+      "Read(shorts/**)",
+      "Edit(content/scripts/**)",
+      "Write(content/scripts/**)",
+      "Edit(logs/**)",
+      "Write(logs/**)",
+      "WebSearch"
+    ],
+    "deny": [
+      "Read(.env)",
+      "Read(secrets/**)",
+      "Edit(config.yaml)"
+    ]
+  }
+}

@@ -22,7 +22,11 @@ def load_env() -> None:
 
 def load_config() -> dict:
     load_env()
-    return yaml.safe_load((ROOT / "config.yaml").read_text(encoding="utf-8"))
+    cfg = yaml.safe_load((ROOT / "config.yaml").read_text(encoding="utf-8"))
+    for k in ("font_bold", "font_regular"):  # 상대 경로는 저장소 기준으로
+        path = Path(cfg["video"][k])
+        cfg["video"][k] = str(path if path.is_absolute() else ROOT / path)
+    return cfg
 
 
 def has_openai_key() -> bool:

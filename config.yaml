@@ -15,7 +15,19 @@ video:
   height: 1920
   fps: 30
   scene_padding_sec: 0.35        # 장면 사이 쉬는 시간
-  font_bold: "/usr/share/fonts/truetype/nanum/NanumSquareRoundB.ttf"
-  font_regular: "/usr/share/fonts/truetype/nanum/NanumSquareRoundR.ttf"
+  font_bold: "assets/fonts/NanumSquareRoundB.ttf"      # 저장소에 포함된 폰트 (윈도우·맥·리눅스 공통)
+  font_regular: "assets/fonts/NanumSquareRoundR.ttf"
   # 무음 모드(API 키 없음)일 때 글자 수로 장면 길이 추정
   silent_sec_per_char: 0.12
+
+youtube:
+  # 심사(audit) 전 API 프로젝트로 올린 영상은 유튜브가 '비공개'로 고정합니다.
+  # 심사 통과 전: private 로 올리고 Studio 에서 직접 공개/예약.
+  # 심사 통과 후: schedule: true 로 바꾸면 매일 publish_time 에 자동 공개 예약.
+  privacy: "private"             # private | unlisted | public
+  schedule: false                # true 면 publish_time 에 공개 예약 (심사 통과 후)
+  publish_time: "19:00"          # 한국 시간 기준 공개 시각
+  category_id: "27"              # 27 = 교육
+  made_for_kids: false
+  # 실제 인물·사건처럼 보이는 합성 영상이 아니면 false (그래픽 + AI 내레이션은 보통 해당 없음)
+  contains_synthetic_media: false

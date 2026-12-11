@@ -4,3 +4,5 @@ __pycache__/
 *.pyc
 .venv/
 state.json
+secrets/
+logs/*.log
