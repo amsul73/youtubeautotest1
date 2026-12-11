@@ -24,7 +24,7 @@
 
 ## 1. 프로그램 설치
 
-PowerShell 을 열고 한 줄씩 실행합니다.
+명령 프롬프트(cmd) 또는 PowerShell 을 열고 한 줄씩 실행합니다.
 
 ```powershell
 winget install -e --id Python.Python.3.12
@@ -36,7 +36,7 @@ winget install -e --id Gyan.FFmpeg
 winget install -e --id Git.Git
 ```
 
-설치 후 **PowerShell 을 닫았다가 다시 열고** 확인합니다.
+설치 후 **창을 닫았다가 다시 열고** 확인합니다.
 
 ```powershell
 python --version
@@ -49,13 +49,19 @@ Claude Code 설치(이미 있으면 생략): https://claude.com/claude-code 의 
 
 ## 2. 저장소 받기 + 라이브러리 설치
 
-```powershell
-cd $HOME\Documents
+명령 프롬프트(cmd)·PowerShell 어디서나 됩니다. 영상 파일이 OneDrive 로 계속 동기화되지 않도록
+"문서" 폴더 대신 `C:\work` 를 씁니다.
+
+```bat
+mkdir C:\work
 ```
-```powershell
+```bat
+cd /d C:\work
+```
+```bat
 git clone https://github.com/amsul73/youtubeautotest1.git
 ```
-```powershell
+```bat
 cd youtubeautotest1
 ```
 ```powershell
@@ -104,8 +110,8 @@ Claude 에게 `/daily-short` 라고 입력하면 `CLAUDE.md` 의 절차대로 1�
 1. 시작 메뉴 → **작업 스케줄러** → 오른쪽 **기본 작업 만들기**
 2. 이름: `기초금융노트 매일 업로드` → 트리거: **매일**, 시간: 예) 오전 10:00
 3. 동작: **프로그램 시작** → 프로그램: `run_daily.bat` 의 전체 경로
-   (예: `C:\Users\<사용자>\Documents\youtubeautotest1\run_daily.bat`)
-   - **시작 위치**에 저장소 폴더 경로를 넣습니다.
+   (예: `C:\work\youtubeautotest1\run_daily.bat`)
+   - **시작 위치**에 `C:\work\youtubeautotest1` 을 넣습니다.
 4. 마침 → 만든 작업 우클릭 → **속성**
    - "사용자가 로그온할 때만 실행" 유지 (Claude 로그인 정보를 쓰기 위해)
    - 조건 탭: "컴퓨터의 AC 전원이 켜져 있는 경우에만" 해제(노트북이면), **"작업을 실행하기 위해 절전 모드 종료"** 체크
