@@ -304,5 +304,24 @@ def main():
         cmd_render(cfg, topic, a.silent or not has_openai_key())
 
 
+def _friendly_errors():
+    """자주 나는 OpenAI 오류를 긴 영어 오류 대신 한국어 안내 한 줄로 보여줌."""
+    try:
+        main()
+    except Exception as e:
+        name = type(e).__name__
+        msg = str(e)
+        if name == "RateLimitError" and "credit" in msg.lower():
+            sys.exit("[중단] OpenAI API 크레딧이 없습니다. platform.openai.com 의 Billing 에서 충전 상태를 확인하고,\n"
+                     "       .env 의 키가 '크레딧을 충전한 조직(Organization)'에서 만든 키인지 확인하세요.")
+        if name == "RateLimitError":
+            sys.exit("[중단] OpenAI 요청이 너무 많습니다(속도 제한). 1~2분 뒤 다시 실행하세요.")
+        if name == "AuthenticationError":
+            sys.exit("[중단] OpenAI API 키가 올바르지 않습니다. .env 의 OPENAI_API_KEY 를 확인하세요.")
+        if name in ("APIConnectionError", "APITimeoutError"):
+            sys.exit("[중단] OpenAI 서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 실행하세요.")
+        raise
+
+
 if __name__ == "__main__":
-    main()
+    _friendly_errors()
