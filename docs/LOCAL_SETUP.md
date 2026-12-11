@@ -54,6 +54,10 @@ curl -fsSL https://claude.ai/install.cmd -o install.cmd && install.cmd && del in
 안 되면 `winget install Anthropic.ClaudeCode`. 설치 후 **창을 새로 열고** `claude` 를 실행해
 Claude 구독 계정으로 로그인합니다. 최신 설치 방법: https://code.claude.com/docs
 
+> `'claude'은(는) 내부 또는 외부 명령...이 아닙니다` 가 나오면: 설치는 됐지만 경로 등록이 안 된 것입니다.
+> 시작 메뉴 → "계정의 환경 변수 편집" → 사용자 변수 **Path** → 편집 → 새로 만들기 →
+> `%USERPROFILE%\.local\bin` 추가 → 확인 → 창을 새로 열기.
+
 ## 2. 저장소 받기 + 라이브러리 설치
 
 명령 프롬프트(cmd)·PowerShell 어디서나 됩니다. 영상 파일이 OneDrive 로 계속 동기화되지 않도록
