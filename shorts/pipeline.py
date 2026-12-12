@@ -168,7 +168,12 @@ def cmd_package(cfg, topic):
     old = state["packaged"].get(tid)
     taken = [v["publish_date"] for k, v in state["packaged"].items() if k != tid and k not in state["uploaded"]]
     if old:  # 다시 만든 경우: 같은 예약 날짜 유지, 예전 폴더 교체
-        shutil.rmtree(old["folder"], ignore_errors=True)
+        try:
+            shutil.rmtree(old["folder"])
+        except FileNotFoundError:
+            pass
+        except PermissionError:
+            sys.exit(_locked_msg(old["folder"]))
         taken = [d for d in taken if d != old["publish_date"]]
     info = package.make_package(tid, topic["term"], video, meta, cfg,
                                 taken if not old else taken + [])
@@ -182,6 +187,11 @@ def cmd_package(cfg, topic):
     print(f"업로드 대기 폴더에 저장: {info['folder']}")
     print(f"  추천 예약: {info['publish_date']} {cfg['youtube']['publish_time']}")
     return info
+
+
+def _locked_msg(path):
+    return (f"[중단] 파일이 다른 프로그램에서 열려 있어 바꿀 수 없습니다:\n       {path}\n"
+            "       동영상 플레이어, 그 폴더를 연 탐색기(미리보기), YouTube Studio 업로드 창을 닫고 다시 실행하세요.")
 
 
 def _dates_before(target):
@@ -318,6 +328,8 @@ def _friendly_errors():
             sys.exit("[중단] OpenAI 요청이 너무 많습니다(속도 제한). 1~2분 뒤 다시 실행하세요.")
         if name == "AuthenticationError":
             sys.exit("[중단] OpenAI API 키가 올바르지 않습니다. .env 의 OPENAI_API_KEY 를 확인하세요.")
+        if isinstance(e, PermissionError):
+            sys.exit(_locked_msg(getattr(e, "filename", "") or ""))
         if name in ("APIConnectionError", "APITimeoutError"):
             sys.exit("[중단] OpenAI 서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 실행하세요.")
         raise
