@@ -3,117 +3,82 @@
   - 틱톡: 프로필 1080×1080 (틱톡은 배너가 없음)
 
   python -m shorts.branding        → assets/branding/ 에 저장
-로고(노트 + 상승 막대그래프)는 크게 그린 뒤 줄여서 작은 크기에서도 선명하게 보이게 합니다.
+
+대표색은 영상과 같은 파랑(BLUE)·노랑(YELLOW) 두 가지만 쓰고, 나머지는 흰색과 파랑의 진하기 차이로만 표현합니다.
+프로필은 아이콘 대신 채널 이름 글자를 크게 넣어, 작은 원 안에서도 무슨 채널인지 바로 읽히게 합니다.
 """
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 
 from .config import ROOT, load_config
-from .render import BG_BOTTOM, BG_TOP, BLUE, ICON_DIR, SUBTLE, TEXT, YELLOW, _font
+from .render import BLUE, YELLOW, _font
 
 OUT = ROOT / "assets" / "branding"
-SKY = (147, 197, 253)
 WHITE = (255, 255, 255)
+NAVY = (23, 52, 140)        # 파랑의 진한 톤 (글자용)
+PALE = (232, 240, 254)      # 파랑의 아주 옅은 톤 (배경용)
 
 
-def _gradient(w, h, top, bottom, diagonal=False):
-    img = Image.new("RGB", (w, h))
+def _fonts():
+    v = load_config()["video"]
+    return v["font_bold"], v["font_regular"]
+
+
+def _center_text(d, cx, y, text, font, fill):
+    w = d.textlength(text, font=font)
+    d.text((cx - w / 2, y), text, font=font, fill=fill)
+
+
+def profile_mark(W: int) -> Image.Image:
+    """파란 바탕 + 흰 글자 '기초금융' + 노란 '노트' 띠. 원형으로 잘려도 글자가 원 안에 들어가게 배치."""
+    S = W * 2  # 2배로 그린 뒤 축소
+    img = Image.new("RGB", (S, S), BLUE)
     d = ImageDraw.Draw(img)
-    n = w + h if diagonal else h
-    for i in range(n):
-        t = i / n
-        c = tuple(int(a + (b - a) * t) for a, b in zip(top, bottom))
-        if diagonal:
-            d.line([(i, 0), (0, i)], fill=c, width=2)
-        else:
-            d.line([(0, i), (w, i)], fill=c)
-    return img
-
-
-def logo_mark(size: int) -> Image.Image:
-    """노트(흰 종이 + 노란 스프링) 위에 올라가는 막대그래프 로고. 투명 배경."""
-    S = size * 4  # 4배로 그린 뒤 축소 → 매끈한 가장자리
-    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
+    bold, _ = _fonts()
     u = S / 100
 
-    # 그림자
-    sh = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    ImageDraw.Draw(sh).rounded_rectangle([16 * u, 18 * u, 86 * u, 96 * u], radius=9 * u, fill=(15, 23, 42, 70))
-    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(3 * u)))
+    _center_text(d, S / 2, 24 * u, "기초금융", _font(bold, int(21 * u)), WHITE)
 
-    # 종이
-    d.rounded_rectangle([14 * u, 12 * u, 84 * u, 92 * u], radius=9 * u, fill=WHITE)
-    # 왼쪽 여백 줄 + 가로줄
-    d.line([(26 * u, 22 * u), (26 * u, 86 * u)], fill=(254, 202, 202), width=int(1.2 * u))
-    for y in (34, 46, 58, 70, 82):
-        d.line([(30 * u, y * u), (78 * u, y * u)], fill=(219, 234, 254), width=int(1.2 * u))
-    # 스프링 고리
-    for x in (28, 42, 56, 70):
-        d.rounded_rectangle([(x - 3) * u, 6 * u, (x + 3) * u, 19 * u], radius=3 * u, fill=YELLOW,
-                            outline=(234, 179, 8), width=int(0.8 * u))
-    # 막대그래프 (점점 올라감)
-    bars = [(34, 66, SKY), (47, 56, SKY), (60, 44, BLUE)]
-    for x, top, col in bars:
-        d.rounded_rectangle([x * u, top * u, (x + 10) * u, 82 * u], radius=2.5 * u, fill=col)
-    # 상승 화살표
-    d.line([(33 * u, 58 * u), (46 * u, 47 * u), (56 * u, 50 * u), (72 * u, 30 * u)],
-           fill=(249, 115, 22), width=int(3 * u), joint="curve")
-    d.polygon([(76 * u, 25 * u), (64 * u, 29 * u), (73 * u, 37 * u)], fill=(249, 115, 22))
-    return img.resize((size, size), Image.LANCZOS)
+    f2 = _font(bold, int(18 * u))
+    label = "노트"
+    pw, ph = d.textlength(label, font=f2) + 18 * u, 26 * u
+    x0, y0 = S / 2 - pw / 2, 52 * u
+    d.rounded_rectangle([x0, y0, x0 + pw, y0 + ph], radius=ph / 2, fill=YELLOW)
+    _center_text(d, S / 2, y0 + 2.4 * u, label, f2, NAVY)
+    return img.resize((W, W), Image.LANCZOS)
 
 
 def profile(path, W=800):
-    img = _gradient(W, W, (59, 130, 246), (29, 78, 216), diagonal=True).convert("RGBA")
-    # 은은한 원형 빛
-    glow = Image.new("RGBA", (W, W), (0, 0, 0, 0))
-    k = W / 800
-    ImageDraw.Draw(glow).ellipse([120 * k, 100 * k, 680 * k, 660 * k], fill=(255, 255, 255, 40))
-    img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(60 * k)))
-    # 유튜브는 원형으로 잘라 보여주므로 가운데 원 안에 로고 배치
-    m = W * 5 // 8
-    mark = logo_mark(m)
-    img.alpha_composite(mark, ((W - m) // 2, (W - m) // 2 + W // 80))
-    img.convert("RGB").save(path, quality=95)
+    profile_mark(W).save(path, quality=95)
 
 
 def banner(path, channel):
     W, H = 2560, 1440
-    img = _gradient(W, H, BG_TOP, BG_BOTTOM).convert("RGBA")
-    d = ImageDraw.Draw(img, "RGBA")
+    img = Image.new("RGB", (W, H), PALE)
+    d = ImageDraw.Draw(img)
+    bold, regular = _fonts()
 
-    # 장식 원 (PC·TV 에서만 보이는 바깥 영역) — 별도 레이어에 그려 반투명하게 합성
-    deco = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    dd = ImageDraw.Draw(deco)
-    for cx, cy, r, col in [(260, 300, 260, (255, 210, 63, 70)), (2350, 1180, 320, (147, 197, 253, 90)),
-                           (2300, 250, 140, (37, 99, 235, 30)), (380, 1220, 180, (37, 99, 235, 25))]:
-        dd.ellipse([cx - r, cy - r, cx + r, cy + r], fill=col)
-    img.alpha_composite(deco)
-
-    # 장식 아이콘 (안전 영역 바깥, 원본 크기 이하로만 사용)
-    for name, x, y, s in [("coin", 230, 560, 200), ("money_bag", 2150, 520, 230),
-                          ("light_bulb", 330, 880, 170), ("chart_up", 2250, 880, 180)]:
-        ic = Image.open(ICON_DIR / f"{name}.png").convert("RGBA").resize((s, s), Image.LANCZOS)
-        img.alpha_composite(ic, (x - s // 2, y - s // 2))
+    # 바깥 장식(PC·TV 에서만 보임): 파랑·노랑 큰 원 두 개만
+    d.ellipse([-260, -300, 620, 580], fill=YELLOW)
+    d.ellipse([2080, 900, 2900, 1720], fill=BLUE)
 
     # 모든 기기에서 보이는 안전 영역: 가운데 1546×423 (x 507~2053, y 508~931)
-    mark = logo_mark(360)
-    img.alpha_composite(mark, (560, 540))
+    s = 340
+    mask = Image.new("L", (s, s), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, s - 1, s - 1], radius=70, fill=255)
+    img.paste(profile_mark(s), (560, 550), mask)
 
-    tx = 990
-    f = _font(load_config()["video"]["font_bold"], 150)
-    d.text((tx, 545), channel, font=f, fill=TEXT)
-    f = _font(load_config()["video"]["font_regular"], 64)
-    d.text((tx + 6, 735), "하루 1분, 금융 용어 한 단어씩", font=f, fill=SUBTLE)
+    tx = 970
+    d.text((tx, 545), channel, font=_font(bold, 150), fill=NAVY)
+    d.text((tx + 6, 730), "하루 1분, 금융 용어 한 단어씩", font=_font(regular, 64), fill=BLUE)
 
-    # 태그 알약
-    f = _font(load_config()["video"]["font_bold"], 44)
+    f = _font(bold, 44)
     x = tx
-    for label, bg, fg in [("매일 업로드", BLUE, WHITE), ("금융 왕초보 환영", YELLOW, TEXT)]:
+    for label, bg, fg in [("매일 저녁 7시 업로드", BLUE, WHITE), ("금융 왕초보 환영", YELLOW, NAVY)]:
         w = d.textlength(label, font=f) + 64
         d.rounded_rectangle([x, 840, x + w, 912], radius=36, fill=bg)
         d.text((x + 32, 852), label, font=f, fill=fg)
         x += w + 20
-    img.convert("RGB").save(path, quality=95)
+    img.save(path, quality=95)
 
 
 def main():

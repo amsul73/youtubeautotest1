@@ -37,7 +37,7 @@ python -m shorts.pipeline mark-uploaded 004 <링크>  # Studio 에서 올린 뒤
 | `shorts/script_gen.py` | 1단계: 대본 생성 (OpenAI) |
 | `shorts/tts.py` | 2단계: 음성 생성 (OpenAI TTS / 키 없으면 무음) |
 | `shorts/render.py` | 3단계: 장면 카드 + 아이콘·애니메이션 + 영상 합성 (Pillow + FFmpeg) |
-| `assets/branding/` | 채널 프로필(800×800)·배너(2560×1440) — `python -m shorts.branding` 으로 다시 생성 |
+| `assets/branding/` | 유튜브 프로필(800×800)·배너(2560×1440), 틱톡 프로필(1080×1080). 대표색 파랑·노랑 — `python -m shorts.branding` 으로 다시 생성 |
 | `assets/icons/` | 무료 아이콘 54종 (Microsoft Fluent Emoji 3D, MIT 라이선스) |
 | `shorts/package.py` | 4단계: 업로드 대기 폴더 만들기 (영상 + 제목·설명·태그·추천 예약일) |
 | `shorts/upload.py` | (API 심사 통과 후) YouTube Data API 자동 업로드 |
