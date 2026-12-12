@@ -8,9 +8,10 @@
     업로드_목록.md                       ← 대기 중인 영상 한눈에 보기 (예약 날짜순)
     2026-12-12_004_예금과 적금/
       004_예금과 적금.mp4
-      업로드정보.txt                      ← 제목·설명·태그·예약 시각을 복사해서 붙여넣기
+      업로드정보.txt                      ← 유튜브 제목·설명·태그 + 틱톡 캡션, 예약 시각
     완료/                                ← 업로드 끝난 폴더는 여기로 옮기기 (mark-uploaded 가 자동으로 옮김)
 """
+import re
 import shutil
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -18,6 +19,18 @@ from pathlib import Path
 from .config import ROOT
 
 WEEKDAYS = "월화수목금토일"
+TIKTOK_BASE_TAGS = ["기초금융노트", "금융", "금융공부", "재테크", "경제상식"]
+
+
+def tiktok_caption(meta) -> str:
+    """틱톡용 캡션: 제목 + 설명 + 해시태그 (틱톡은 설명란 대신 캡션 하나만 있음)."""
+    desc = re.sub(r"#(\d+)", r"\1편", meta["description"])  # '#001' 이 해시태그로 잡히지 않게
+    tags = []
+    for t in TIKTOK_BASE_TAGS + list(meta.get("tags", [])):
+        t = re.sub(r"\s+", "", t)
+        if t and t not in tags:
+            tags.append(t)
+    return f"{meta['title']}\n\n{desc}\n\n" + " ".join("#" + t for t in tags[:10])
 
 
 def upload_root(cfg) -> Path:
@@ -55,6 +68,17 @@ def _info_text(meta, publish_date, publish_time):
   [ ] 카테고리: 교육 / 동영상 언어: 한국어
   [ ] 공개 상태: 예약 → {publish_date.isoformat()} {publish_time}
   [ ] 업로드 후: python -m shorts.pipeline mark-uploaded <번호> <영상 링크>
+
+==================== 틱톡 ====================
+
+■ 캡션 (그대로 복사, 해시태그 포함)
+{tiktok_caption(meta)}
+
+■ 틱톡 설정 체크리스트 (tiktok.com 웹 업로드 기준)
+  [ ] 같은 mp4 파일 업로드
+  [ ] 커버: 첫 장면 그대로 또는 핵심 문구 장면 선택
+  [ ] 더 보기(고급 설정) > "AI 생성 콘텐츠" 켜기 (AI 내레이션)
+  [ ] 일정 예약: {publish_date.isoformat()} {publish_time} (웹에서 최대 약 10일 뒤까지 가능)
 
 길이: {meta["duration_sec"]}초
 """
