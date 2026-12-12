@@ -1,4 +1,6 @@
-"""채널 프로필 사진(800×800)과 배너(2560×1440)를 만듭니다.
+"""채널 프로필 사진과 배너를 만듭니다.
+  - 유튜브: 프로필 800×800, 배너 2560×1440
+  - 틱톡: 프로필 1080×1080 (틱톡은 배너가 없음)
 
   python -m shorts.branding        → assets/branding/ 에 저장
 로고(노트 + 상승 막대그래프)는 크게 그린 뒤 줄여서 작은 크기에서도 선명하게 보이게 합니다.
@@ -60,16 +62,17 @@ def logo_mark(size: int) -> Image.Image:
     return img.resize((size, size), Image.LANCZOS)
 
 
-def profile(path):
-    W = 800
+def profile(path, W=800):
     img = _gradient(W, W, (59, 130, 246), (29, 78, 216), diagonal=True).convert("RGBA")
     # 은은한 원형 빛
     glow = Image.new("RGBA", (W, W), (0, 0, 0, 0))
-    ImageDraw.Draw(glow).ellipse([120, 100, 680, 660], fill=(255, 255, 255, 40))
-    img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(60)))
+    k = W / 800
+    ImageDraw.Draw(glow).ellipse([120 * k, 100 * k, 680 * k, 660 * k], fill=(255, 255, 255, 40))
+    img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(60 * k)))
     # 유튜브는 원형으로 잘라 보여주므로 가운데 원 안에 로고 배치
-    mark = logo_mark(500)
-    img.alpha_composite(mark, ((W - 500) // 2, (W - 500) // 2 + 10))
+    m = W * 5 // 8
+    mark = logo_mark(m)
+    img.alpha_composite(mark, ((W - m) // 2, (W - m) // 2 + W // 80))
     img.convert("RGB").save(path, quality=95)
 
 
@@ -117,6 +120,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     channel = load_config().get("channel_name", "기초금융노트")
     profile(OUT / "profile_800.png")
+    profile(OUT / "tiktok_profile_1080.png", W=1080)
     banner(OUT / "banner_2560x1440.png", channel)
     print("저장:", OUT)
 
